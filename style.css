@@ -76,3 +76,5 @@ dialog{border:0;padding:0;background:var(--tinte);color:var(--weiss);width:min(6
 @media(orientation:portrait){.akt.blatt{padding-left:1.7em;padding-bottom:7em}}
 .gross #scene.gemalt{background:#14100b}.credits #mops{transition:width .8s,transform 1.2s cubic-bezier(.2,.9,.3,1)}.credits #mops.weg{transform:translateY(110%)}
 @media(orientation:portrait){#scene.gemalt[data-b] img[src*=druckerei]{object-position:100% 50%}#scene.gemalt[data-b] img[src*=redaktion]{object-position:62% 50%}}
+/* Großer Bildschirm auf einem Handy: Kopfzeile kürzen, damit nichts überlappt */
+@media(max-width:600px){#kopf{gap:10px;padding:8px 14px;font-size:15px;min-height:54px}#kopf>*{white-space:nowrap;flex:none}#kopf .grow{flex:1}#kopf .logo{font-size:22px}#kopf .uhr{font-size:24px}#kopf button{font-size:14px;padding:4px 10px}#kopf span:last-of-type:not(.grow):not(.uhr){display:none}}
