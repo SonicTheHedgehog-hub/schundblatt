@@ -78,3 +78,5 @@ dialog{border:0;padding:0;background:var(--tinte);color:var(--weiss);width:min(6
 @media(orientation:portrait){#scene.gemalt[data-b] img[src*=druckerei]{object-position:100% 50%}#scene.gemalt[data-b] img[src*=redaktion]{object-position:62% 50%}}
 /* Großer Bildschirm auf einem Handy: Kopfzeile kürzen, damit nichts überlappt */
 @media(max-width:600px){#kopf{gap:10px;padding:8px 14px;font-size:15px;min-height:54px}#kopf>*{white-space:nowrap;flex:none}#kopf .grow{flex:1}#kopf .logo{font-size:22px}#kopf .uhr{font-size:24px}#kopf button{font-size:14px;padding:4px 10px}#kopf span:last-of-type:not(.grow):not(.uhr){display:none}}
+.mf .mops{width:5.8em;height:7.2em;object-fit:contain;object-position:50% 100%;margin-bottom:-.35em}.mf figcaption{font-size:1.08em;max-width:11em}.liste1 .mops{width:6em;height:7em;object-fit:contain;object-position:100% 100%}
+@media(orientation:landscape){.spalten.drei{grid-template-columns:repeat(3,1fr);gap:.5em 1.2em}.blatt:has(.drei){width:100%}}

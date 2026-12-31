@@ -1,5 +1,19 @@
 // Witzige Zutaten. Eigene Zeilen einfach ergänzen.
-export const MOPS = ['Unbeteiligter Mops am Tatort', 'Der Mops möchte anonym bleiben', 'Zeuge: ein Mops, sichtlich angetrunken', 'Mops bestreitet jede Beteiligung', 'Exklusiv: der Mops, der alles sah', 'Mops (rechts) mit seinem Anwalt', 'Hier war der Mops noch glücklich', 'Mops fordert Gegendarstellung', 'Mops auf der Flucht vor der Presse', 'Symbolfoto. Der Mops ist trotzdem schuldig'];
+// Bildunterschriften der Figuren auf der Titelseite, passend zum Dateinamen in bilder/figuren/
+export const FIGUR = {
+  'mops-brille': ['Der Mops möchte anonym bleiben', 'Zeuge: ein Mops, sichtlich übernächtigt', 'Mops bestreitet jede Beteiligung'],
+  'mops-krone': ['Mops kündigt Rücktritt an, bleibt aber', 'Adelsexperte: „Den Mops kenne ich nicht“', 'Seine Majestät war nicht amüsiert'],
+  'mops-zylinder': ['Mops mit seinem Anwalt. Er ist sein Anwalt', 'Mops fordert Gegendarstellung', 'Finanzwelt in Sorge: Mops kauft alles'],
+  'mops-detektiv': ['Ermittler ratlos, aber gut gekleidet', 'Mops findet Spur und frisst sie', 'Der Fall ist gelöst. Welcher, ist unklar'],
+  'mops-gurke': ['Hier war der Mops noch glücklich', 'Mops ist heute nicht zu sprechen', 'Exklusiv: der Mops, der nichts sah'],
+  'mops-schnurrbart': ['Unbekannter Herr am Tatort gesichtet', 'Mops auf der Flucht vor der Presse', 'Das ist kein Mops, sagt der Mops'],
+  'mops-krawatte': ['Unser Chefredakteur, kurz vor dem Mittagsschlaf', 'Redaktion übernimmt keine Haftung', 'Der Mops hat das so freigegeben'],
+  huhn: ['Das Huhn sagt nur: „Kein Kommentar“', 'Verlegerin seit 1968, Ei inklusive', 'Das Huhn weiß alles. Es schweigt'],
+  schaf: ['Vermisst! Zuletzt beim Friseur gesehen', 'Augenzeugin: „Ich zähle nachts Menschen“', 'Nachbarin war gerade beim Friseur'],
+  'schwarzes-schaf': ['Das schwarze Schaf der Familie streitet alles ab', 'Phantombild stimmt zu 100 Prozent', 'Einbrecher blieb im Zaun stecken'],
+  wolf: ['Besorgtes Schaf bittet um Hinweise', 'Dorfbewohner: „Ein ganz normales Schaf“', 'Vollmond? „Da war ich zu Hause“'],
+  ziege: ['Beweise leider nicht mehr auffindbar', 'Leserin ist von der Ausgabe begeistert', 'Ziege frisst Gegendarstellung']
+};
 export const UNTER = ['Nachbarn sind fassungslos', 'Experten raten zur Ruhe', 'Die Behörden schweigen', 'Wir haben nicht nachgefragt', 'Alle Bilder, keine Fakten', 'Jetzt spricht der Mops', 'Quelle: jemand am Tresen', 'Die ganze Wahrheit, frei erfunden', 'Ein Leser weinte', 'Fortsetzung nie', 'Was das für Ihre Rente bedeutet', 'Bundesregierung prüft Umtausch'];
 export const PAPIERKORB = ['Selbst der Mops hat weggesehen.', 'Wurde vom Praktikanten abgelehnt.', 'Papier ist geduldig. Wir nicht.', 'Das drucken wir nicht mal auf Klopapier.', 'Mutig. Falsch, aber mutig.', 'Die Druckerschwärze hat sich geweigert.', 'Bitte gehen Sie weiter, hier gibt es nichts zu lesen.', 'Ein Satz, der allein bleiben möchte.'];
 // Abspann. Jeder Spruch kommt pro Abspann nur einmal vor.

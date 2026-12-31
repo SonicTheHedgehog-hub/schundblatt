@@ -1,10 +1,10 @@
 import { API, KEY } from './config.js';
 import { THEMEN, RESSORT, setze } from './karten.js';
-import { SPRUCH, MOPS, UNTER, PAPIERKORB } from './texte.js';
+import { SPRUCH, FIGUR, UNTER, PAPIERKORB } from './texte.js';
 import { MIN, CFG, rundenVon } from './engine.js';
 import * as T from './ton.js';
 import { mops, haken, knuell } from './zeichnung.js';
-import { REDAKTION, DRUCK, ABSPANN, MOPSBILD } from './bilder.js';
+import { REDAKTION, DRUCK, ABSPANN, MOPSBILD, FIGUREN } from './bilder.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -230,22 +230,25 @@ const cfg = async c => { if (await host('cfg', { cfg: c })) store('cfg', V.cfg);
 
 /* ---------- Großer Bildschirm ---------- */
 const auswahlText = (L, seed) => L[[...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % L.length];
+// Jede Runde eine andere Figur. Der Startpunkt hängt am Spielcode, die ersten zwölf Runden wiederholt sich keine
+const figur = n => FIGUREN[(n + [...code].reduce((a, c) => a + c.charCodeAt(0), 0)) % FIGUREN.length], figBild = f => `<img class="mops" src="bilder/figuren/${f}.webp" alt="">`;
 const kopfblatt = x => `<div class="mast"><span>Nr. ${V.rd || 1}</span><b class="logo">Schundblatt</b><span>${x}</span></div>`;
 let btimer;
 function board(o) {
   shell('board', '<div id="tafel"><header id="kopf"></header><section id="buehne"></section><div id="mops"></div><footer id="bank"></footer></div>');
   const cr = V.ph === 'credits', da = aufgedeckt(), r = V.res;
   put('kopf', cr ? '' : `${V.ph === 'lobby' ? '<span></span>' : `<b class="logo">Schundblatt</b><span>Runde ${V.rd} von ${V.max}</span>`}<span class="uhr"></span><span class="grow"></span>${V.ph === 'lobby' ? '' : `<span>Mitspielen: ${code}</span>`}<button data-a="d2" class="small">${T.isOn() ? 'Ton' : 'Ton einschalten'}</button>`);
+  if (V.ph === 'legen') new Image().src = `bilder/figuren/${figur(V.rd)}.webp`; // vorladen, damit beim Aufdecken nichts springt
   T.musik(['lobby', 'legen', 'wahl'].includes(V.ph));
   if (cr) { put('bank', ''); put('mops', MOPSBILD ? `<img class="mops" src="${MOPSBILD}" alt="">` : mops(1)); return credits(); }
   $('#mops').className = ''; put('mops', '');
   const n = V.P.length, quer = innerWidth > innerHeight, sp = quer || n <= 8 ? n : Math.ceil(n / 2); $('#bank').style.setProperty('--sp', sp);
   put('bank', V.ph === 'lobby' || (V.ph === 'erg' && !quer && n > 8) ? '' : V.P.map(p => `<div class="sitz ${p.id === V.ch ? 'chef' : ''}">${photo(p)}${p.da && p.id !== V.ch ? haken : ''}<span>${esc(p.n)}</span>${V.rd > 1 || da ? (p.k !== '' ? `<b class="k">${p.k}</b>` : '') : ''}</div>`).join(''));
   clearTimeout(btimer);
-  if (V.ph === 'lobby') put('buehne', `<div class="lob"><div><h1 class="logo riesig">Schundblatt</h1><p class="motto">Unabhängig. Unseriös. Unverantwortlich.</p><div class="einl">${qr()}<div><p>Handy zücken, Code scannen</p><p class="code">${code}</p><p class="adr">${esc(base.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p></div></div></div><div class="papier liste1"><h2>${n ? `In der Redaktion: ${n}` : 'Die Redaktion ist noch leer'}</h2><div class="koepfe" style="--c:${n > 12 ? 5 : n > 6 ? 4 : 3}">${V.P.map(p => `<div>${photo(p)}<span>${esc(p.n)}</span></div>`).join('')}</div>${n < 7 ? mops(n) : ''}</div></div>`);
+  if (V.ph === 'lobby') put('buehne', `<div class="lob"><div><h1 class="logo riesig">Schundblatt</h1><p class="motto">Unabhängig. Unseriös. Unverantwortlich.</p><div class="einl">${qr()}<div><p>Handy zücken, Code scannen</p><p class="code">${code}</p><p class="adr">${esc(base.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p></div></div></div><div class="papier liste1"><h2>${n ? `In der Redaktion: ${n}` : 'Die Redaktion ist noch leer'}</h2><div class="koepfe" style="--c:${n > 12 ? 5 : n > 6 ? 4 : 3}">${V.P.map(p => `<div>${photo(p)}<span>${esc(p.n)}</span></div>`).join('')}</div>${n < 7 ? figBild(figur(0)) : ''}</div></div>`);
   if (V.ph === 'legen') { const f = V.P.filter(p => !p.da).length; put('buehne', `<div class="papier blatt"><div class="rub"><b>${ressort()}</b><span class="vor">${photo(P(V.ch))} ${nm(V.ch)} liest vor</span></div><p class="gz">${satz(V.q.leer)}</p><p class="fehlt">${fehltText(f, ['Schlagzeile', 'Schlagzeilen'])}</p></div>`); }
   if (V.ph === 'lesen') put('buehne', `<div class="papier blatt neu" data-li="${V.li}"><div class="rub"><b>${ressort()}</b><span>${V.li + 1} von ${V.ln}</span></div><p class="gz">${satz(V.lis[V.li].t)}</p><p class="unterz">${auswahlText(UNTER, V.q.id + V.li)}</p></div>`);
-  if (V.ph === 'wahl') { const alle = V.cfg.jury === 'alle', f = V.P.filter(p => !p.da).length; put('buehne', `<div class="papier blatt"><div class="rub"><b>${alle ? 'Alle entscheiden' : 'Die Chefredaktion tagt'}</b><span class="vor">${alle ? fehltText(f, ['Stimme', 'Stimmen']) : `${photo(P(V.ch))} ${nm(V.ch)} entscheidet`}</span></div><p class="gz kl">${satz(V.q.leer)}</p><ol class="spalten wahlen ${V.lis.length > 4 ? 'zwei' : ''}">${V.lis.map(l => `<li>${fuellung(l.t)}</li>`).join('')}</ol></div>`); }
+  if (V.ph === 'wahl') { const alle = V.cfg.jury === 'alle', f = V.P.filter(p => !p.da).length; put('buehne', `<div class="papier blatt"><div class="rub"><b>${alle ? 'Alle entscheiden' : 'Die Chefredaktion tagt'}</b><span class="vor">${alle ? fehltText(f, ['Stimme', 'Stimmen']) : `${photo(P(V.ch))} ${nm(V.ch)} entscheidet`}</span></div><p class="gz kl">${satz(V.q.leer)}</p><ol class="spalten wahlen ${V.lis.length > 4 ? 'zwei' : ''} ${V.lis.length > 9 ? 'drei' : ''}">${V.lis.map(l => `<li>${fuellung(l.t)}</li>`).join('')}</ol></div>`); }
   if (V.ph === 'erg') ergebnis(da);
   if (o && V.ph === 'legen' && (o.ph !== 'legen' || o.q?.id !== V.q.id)) T.ding(); if (V.ph === 'lesen' && o && (o.ph !== 'lesen' || o.li !== V.li)) T.blatt();
   passe();
@@ -258,7 +261,7 @@ function ergebnis(da) {
   }
   if (!da) { const i = r.sch[0], p = P(V.lis[i].pid); put('buehne', `<div class="mitte korb">${knuell}<h2>Papierkorb für ${esc(p.n)}</h2><p class="gz kl">${satz(V.lis[i].t)}</p><p class="unterz">${auswahlText(PAPIERKORB, k)}</p></div>`); if (ui.kn !== k) { ui.kn = k; T.knuellen(); setTimeout(() => V?.ph === 'erg' && T.wirbel(1.8), 2500); } return; }
   const viele = r.best.length > 1, letzte = V.rd >= V.max, x = r.sch.length ? `<div class="randn"><b>Papierkorb</b>${nm(V.lis[r.sch[0]].pid)}: ${satz(V.lis[r.sch[0]].t)}</div>` : '';
-  put('buehne', `<div class="papier titel ${ui.ti === k ? '' : 'knall'} ${viele ? 'viele' : ''}">${kopfblatt(ressort())}<div class="tfoto">${r.best.slice(0, 3).map(i => `<figure>${photo(P(V.lis[i].pid))}<figcaption>Exklusiv von ${nm(V.lis[i].pid)}${r.zb && r.zb[i] ? `, ${mz(r.zb[i], 'Stimme', 'Stimmen')}` : ''}</figcaption></figure>`).join('')}</div><div class="tz">${r.best.slice(0, 3).map(i => `<p class="gz">${satz(V.lis[i].t)}</p>`).join('')}<p class="unterz">${auswahlText(UNTER, k)}</p></div><div class="rand">${x}<figure class="mf">${mops(V.rd + code.charCodeAt(0))}<figcaption>${auswahlText(MOPS, k + 'm')}</figcaption></figure>${letzte ? `<div class="randn sieg"><b>Letzte Runde</b>${und(V.sieger.map(nm))} ${V.sieger.length > 1 ? 'gewinnen' : 'gewinnt'}</div>` : ''}</div></div>`);
+  put('buehne', `<div class="papier titel ${ui.ti === k ? '' : 'knall'} ${viele ? 'viele' : ''}">${kopfblatt(ressort())}<div class="tfoto">${r.best.slice(0, 3).map(i => `<figure>${photo(P(V.lis[i].pid))}<figcaption>Exklusiv von ${nm(V.lis[i].pid)}${r.zb && r.zb[i] ? `, ${mz(r.zb[i], 'Stimme', 'Stimmen')}` : ''}</figcaption></figure>`).join('')}</div><div class="tz">${r.best.slice(0, 3).map(i => `<p class="gz">${satz(V.lis[i].t)}</p>`).join('')}<p class="unterz">${auswahlText(UNTER, k)}</p></div><div class="rand">${x}<figure class="mf">${figBild(figur(V.rd))}<figcaption>${auswahlText(FIGUR[figur(V.rd)], k + 'm')}</figcaption></figure>${letzte ? `<div class="randn sieg"><b>Letzte Runde</b>${und(V.sieger.map(nm))} ${V.sieger.length > 1 ? 'gewinnen' : 'gewinnt'}</div>` : ''}</div></div>`);
   if (ui.ti !== k) { ui.ti = k; if (t - r.ende < 2500) { T.tusch(); setTimeout(() => T.wuff(), 1500); } }
 }
 // Passt der Inhalt nicht, wird die Schrift kleiner, bis alles ohne Scrollen sichtbar ist
