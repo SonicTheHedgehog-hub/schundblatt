@@ -64,3 +64,15 @@ dialog{border:0;padding:0;background:var(--tinte);color:var(--weiss);width:min(6
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .spalten.wahlen{font:700 1.5em/1.2 Barlow,sans-serif;gap:.5em 1.6em}.wahlen li{border:0;background:linear-gradient(var(--gelb),var(--gelb)) 0 0/.3em 100% no-repeat;padding:.1em 0 .1em .7em}.plus{font-style:normal;opacity:.6}
 .liste button{font:700 18px/1.25 Barlow,sans-serif}
+
+/* Gemalte Hintergründe */
+.gemalt[data-b] img{object-position:50% 45%}#scene.gemalt[data-b]:after{background:#0b0b0d40;transition:background .8s}#scene.gemalt[data-b=lobby]:after{background:linear-gradient(100deg,#0b0b0db3 20%,#0b0b0d59 60%,#0b0b0d26)}#scene.gemalt[data-b=druck]:after{background:linear-gradient(#0b0b0d99,#0b0b0d1a 45%,#0b0b0d66)}#scene.gemalt[data-b=abspann]:after{background:#0b0b0d26}.quiet #scene.gemalt[data-b]:after{background:#17181ce0}
+.gemalt~#app .druckt{align-self:start;padding-top:.8em}.gemalt~#app .druckt .walzen{display:none}.gemalt~#app .druckt h2{animation:ruettel .16s linear infinite alternate}@keyframes ruettel{from{transform:translate(-1px,1px) rotate(-.25deg)}to{transform:translate(1px,-1px) rotate(.25deg)}}
+.gemalt~#app .korb{background:#0b0b0dc7;border-radius:12px;padding:1.2em 1.8em;justify-self:center;color:#fff}.gemalt~#app .korb mark{color:var(--tinte);text-shadow:none}
+.gemalt~#app .papier{color:var(--tinte);text-shadow:none}.gemalt~#app #kopf button{text-shadow:none}.gemalt~#app .sitz.chef>span{color:var(--gelb);text-shadow:none}
+.credits #mops:has(img){width:clamp(120px,15vw,215px);bottom:0;filter:drop-shadow(0 6px 12px #000a)}.credits #mops.klein:has(img){width:11vw}
+@media(orientation:portrait){.credits #mops:has(img){width:130px}}
+.gemalt~#app .korb{max-width:min(100%,40em);background:#0b0b0db8}.akt.blatt{padding-left:6.5em}.gemalt~#app .auftakt{align-self:end;padding-bottom:1.6em;font-size:1.15em}.gemalt~#app .auftakt p{max-width:24em}
+@media(orientation:portrait){.akt.blatt{padding-left:1.7em;padding-bottom:7em}}
+.gross #scene.gemalt{background:#14100b}.credits #mops{transition:width .8s,transform 1.2s cubic-bezier(.2,.9,.3,1)}.credits #mops.weg{transform:translateY(110%)}
+@media(orientation:portrait){#scene.gemalt[data-b] img[src*=druckerei]{object-position:100% 50%}#scene.gemalt[data-b] img[src*=redaktion]{object-position:62% 50%}}

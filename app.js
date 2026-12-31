@@ -73,10 +73,10 @@ function render(o) {
   dialog(); uhr();
 }
 function kulisse(br) {
-  const s = $('#scene'), L = !br ? REDAKTION.slice(0, 1) : V?.ph === 'credits' ? ABSPANN : V?.ph === 'erg' && aufgedeckt() && DRUCK.length ? DRUCK : REDAKTION, src = L.length ? L[(V?.rd || 0) % L.length] : '';
+  const s = $('#scene'), L = !br ? REDAKTION.slice(0, 1) : V?.ph === 'credits' ? ABSPANN : V?.ph === 'erg' && DRUCK.length ? DRUCK : REDAKTION, src = L.length ? L[(V?.rd || 0) % L.length] : '';
   // Alle Bilder liegen geladen übereinander und blenden weich um. Handys laden nur eines
   if (REDAKTION.length) for (const u of br ? [...REDAKTION, ...DRUCK, ...ABSPANN] : [REDAKTION[0]]) if (!s.querySelector(`[src="${u}"]`)) { const i = new Image(); i.src = u; i.alt = ''; s.append(i); }
-  s.querySelectorAll('img').forEach(i => i.classList.toggle('da', i.getAttribute('src') === src)); s.classList.toggle('gemalt', !!REDAKTION.length);
+  s.querySelectorAll('img').forEach(i => i.classList.toggle('da', i.getAttribute('src') === src)); s.classList.toggle('gemalt', !!REDAKTION.length); s.dataset.b = V?.ph === 'credits' ? 'abspann' : V?.ph === 'erg' ? 'druck' : V?.ph || 'start';
 }
 // Restzeit. Läuft sie ab, schließt das Gerät der Leitung die Abstimmung
 function uhr() { const l = V?.tm && V.ph === 'legen' ? Math.max(0, Math.ceil((V.tm - now()) / 1000)) : null; document.querySelectorAll('.uhr').forEach(e => { e.textContent = l == null ? '' : `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; e.classList.toggle('knapp', l != null && l < 11); }); if (l === 0 && V.who === 'host' && !busy && uhr.k !== V.tm) { uhr.k = V.tm; host('zeit', { rd: V.rd }); } }
@@ -254,7 +254,7 @@ function board(o) {
 function ergebnis(da) {
   const r = V.res, t = now(), pk = r.ende - 4400, frisch = t - r.at < 1500, k = V.rd + '-' + r.at;
   if (!da && (!r.sch.length || t < pk)) {
-    put('buehne', '<div class="mitte"><h2 class="gross2">Die Druckmaschine läuft</h2><div class="walzen"><i></i><i></i><i></i></div></div>'); if (ui.pr !== k) { ui.pr = k; if (frisch) { const d = (r.sch.length ? pk : r.ende) - t; T.presse(d / 1000); if (!r.sch.length) T.wirbel(d / 1000); } } if (r.sch.length) btimer = setTimeout(() => V && render(V), pk - t + 30); return;
+    put('buehne', '<div class="mitte druckt"><h2 class="gross2">Die Druckmaschine läuft</h2><div class="walzen"><i></i><i></i><i></i></div></div>'); if (ui.pr !== k) { ui.pr = k; if (frisch) { const d = (r.sch.length ? pk : r.ende) - t; T.presse(d / 1000); if (!r.sch.length) T.wirbel(d / 1000); } } if (r.sch.length) btimer = setTimeout(() => V && render(V), pk - t + 30); return;
   }
   if (!da) { const i = r.sch[0], p = P(V.lis[i].pid); put('buehne', `<div class="mitte korb">${knuell}<h2>Papierkorb für ${esc(p.n)}</h2><p class="gz kl">${satz(V.lis[i].t)}</p><p class="unterz">${auswahlText(PAPIERKORB, k)}</p></div>`); if (ui.kn !== k) { ui.kn = k; T.knuellen(); setTimeout(() => V?.ph === 'erg' && T.wirbel(1.8), 2500); } return; }
   const viele = r.best.length > 1, letzte = V.rd >= V.max, x = r.sch.length ? `<div class="randn"><b>Papierkorb</b>${nm(V.lis[r.sch[0]].pid)}: ${satz(V.lis[r.sch[0]].t)}</div>` : '';
@@ -280,7 +280,7 @@ function szenen() {
   const wer = [...V.P].sort((a, b) => a.k - b.k || a.pl - b.pl), mx = Math.max(...wer.map(p => p.k));
   // Jeder Spruch nur einmal. Ist ein Topf leer, helfen die anderen aus
   const spr = wer.map(p => { const k = p.k < 0 ? 'unten' : p.k > 0 && p.k >= mx - 1 ? 'oben' : 'mitte'; return topf[k].shift() || topf.mitte.shift() || topf.oben.shift() || topf.unten.shift() || ''; });
-  return [`<div class="akt titelei"><p>Extrablatt!</p><h1 class="logo riesig">Schundblatt</h1><p>Die Gesichter hinter ${mz(A.rd, 'Titelseite', 'Titelseiten')}, ohne die alles besser wäre</p></div>`,
+  return [`<div class="akt titelei auftakt"><p>Extrablatt!</p><h1 class="logo riesig">Schundblatt</h1><p>Die Gesichter hinter ${mz(A.rd, 'Titelseite', 'Titelseiten')}, ohne die alles besser wäre</p></div>`,
     ...wer.map((p, i) => { const z = A.pers[p.id], T1 = A.titel.filter(t => t.id === p.id);
       return `<div class="akt papier ganz"><div class="mast"><span>${z.z ? RESSORT[z.r] : 'Personalien'}</span><b class="logo">Schundblatt</b><span>${mz(p.k, 'Punkt', 'Punkte')}</span></div><figure class="gross1">${photo(p)}</figure><div class="akte"><h1>${esc(p.n)}</h1><p class="witz">${esc(spr[i])}</p>${z.z ? `<div class="best"><b>${z.art === 'w' ? 'Schrieb die Titelseite' : z.art === 'x' ? 'Unvergessen im Papierkorb' : 'Leider übersehen'}</b><p>${satz(z.z)}</p></div>` : ''}<p class="za"><span>${mz(p.pl, 'Titelseite', 'Titelseiten')}</span>${V.cfg.opt.minus ? `<span>${p.mi}-mal Papierkorb</span>` : ''}</p>${T1.map(t => `<p class="orden"><b>${esc(t.t)}</b> ${esc(t.d)}</p>`).join('')}</div></div>`; }),
     ...(A.top.length > 1 ? [`<div class="akt papier blatt"><div class="rub"><b>Die Titelseiten des Abends</b></div><ol class="spalten ${A.top.length > 3 ? 'zwei' : ''}">${A.top.map(t => `<li>${satz(t.t)} <em>${nm(t.pid)}</em></li>`).join('')}</ol></div>`] : []),
@@ -297,7 +297,7 @@ function credits() {
     const e = $('#buehne'); if (!e || cred !== lauf || cred.i !== n + 1) return; delete last.buehne;
     const alt = e.querySelector('.akt'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; document.querySelectorAll('.abgang').forEach(a => a.remove());
     if (alt && !ruhig) { const w = document.createElement('div'); w.className = 'abgang'; const q = e.getBoundingClientRect(); w.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;font-size:${e.style.fontSize}`; w.append(alt); document.body.append(w); setTimeout(() => w.remove(), 2250); }
-    $('#mops').classList.toggle('klein', n >= S.length - 3); e.replaceChildren(neu); passe(); if (alt && !ruhig) neu.classList.add('rein'); if (n) T.applaus(n === S.length - 2 ? 5 : 2.4); if (n === S.length - 2) T.wuff();
+    $('#mops').classList.toggle('klein', n >= S.length - 3); $('#mops').classList.toggle('weg', n === 0); e.replaceChildren(neu); passe(); if (alt && !ruhig) neu.classList.add('rein'); if (n) T.applaus(n === S.length - 2 ? 5 : 2.4); if (n === S.length - 2) T.wuff();
     cred.t = cred.i < S.length ? setTimeout(show, n ? 10500 : 5500) : 0;
   };
   cred.show = show; show();
