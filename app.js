@@ -56,7 +56,11 @@ function photo(p, cls = 'ph') {
 const qr = () => { const q = window.qrcode(0, 'M'); q.addData(base + '?c=' + code); q.make(); return `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const last = {};
 function put(id, html) { const e = document.getElementById(id); if (!e || last[id] === html) return false; const f = document.activeElement, fi = f?.id, s = f?.selectionStart, val = f?.value; last[id] = html; const T0 = [...e.querySelectorAll('input[type=text],textarea')].map(x => [x.id, x.value]); e.innerHTML = html; T0.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v) n.value = v; }); if (fi && fi !== id) { const n = document.getElementById(fi); if (n && e.contains(n)) { if (n.type === 'text' || n.tagName === 'TEXTAREA') n.value = val; n.focus(); try { n.setSelectionRange(s, s); } catch { } } } return true; }
-function shell(k, html) { if (app.dataset.k === k) return; app.dataset.k = k; for (const i in last) if (i !== 'dlgin') delete last[i]; app.innerHTML = html; scrollTo(0, 0); }
+function shell(k, html) { if (app.dataset.k === k) return; app.dataset.k = k; for (const i in last) if (i !== 'dlgin') delete last[i]; app.innerHTML = html; hoch(); }
+// Nur <main> scrollt, nie die ganze Seite. Sonst verrutschen auf dem iPad Balken und Satz
+function hoch() { const m = $('main'); if (m) m.scrollTop = 0; scrollTo(0, 0); }
+// Nach dem Schließen der Tastatur lässt iOS die Seite manchmal verschoben stehen
+document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) scrollTo(0, 0); }, 120));
 let wecker;
 const aufgedeckt = () => V.ph === 'erg' && now() >= V.res.ende;
 function render(o) {
@@ -127,7 +131,7 @@ const tu = (w, d, x = {}) => w ? host('for', { id: w, was: d, rd: V.rd, ...x }) 
 function spieler() {
   shell('sp', `<main class="${H() ? 'leitet' : ''}"><div id="oben"></div><div id="mitte" class="stapel"></div></main><div id="leiste"></div>`); $('main').classList.toggle('leitet', H());
   put('oben', `<header class="kopfzeile"><b class="logo">Schundblatt</b>${V.ph !== 'lobby' && V.ph !== 'credits' ? `<span>${V.rd} von ${V.max}</span>` : ''}<span class="uhr"></span>${V.me ? `<span class="ich">${photo(P(V.me.id))}${V.ph !== 'lobby' && P(V.me.id).k !== '' ? `<b>${P(V.me.id).k}</b>` : ''}</span>` : ''}</header>`);
-  const k = V.rd + V.ph + (V.q?.id || ''); if (ui.k !== k) { ui.k = k; ui.sure = null; scrollTo(0, 0); }
+  const k = V.rd + V.ph + (V.q?.id || ''); if (ui.k !== k) { ui.k = k; ui.sure = null; hoch(); }
   put('mitte', { lobby, legen: legenH, lesen: lesenH, wahl: wahlH, erg: ergH, credits: finale }[V.ph]() + uebernahme()); put('leiste', H() ? leiste() : '');
 }
 // Jeder kann die Leitung übernehmen, falls das leitende Gerät weg ist. Zweimal tippen, damit es nicht aus Versehen passiert
@@ -328,7 +332,7 @@ const A = {
   legen: async (v, e) => { const w = e.dataset.w, z = Z(w); if (await tu(w, 'legen', { c: z.sel.map(c => c === '!' ? '!' + z.jt.trim() : c) })) { delete ui.z[w]; if (w) toast('Ist im Druck'); render(V); } }, zurueck: () => act('zurueck'),
   tauschan: (v, e) => { const z = Z(e.dataset.w); z.tausch = true; z.weg = []; render(V); }, tauschaus: (v, e) => { Z(e.dataset.w).tausch = false; render(V); }, tw: (v, e) => { const z = Z(e.dataset.w); z.weg = z.weg.includes(v) ? z.weg.filter(x => x !== v) : [...z.weg, v]; render(V); },
   tauschen: async (v, e) => { const w = e.dataset.w, z = Z(w); if (await tu(w, 'tausch', { c: z.weg })) { z.tausch = false; z.sel = []; toast('Frische Begriffe sind da'); render(V); } },
-  vor: () => V.ch === V.me?.id ? act('vor', { li: V.li }) : host('vor', { li: V.li, rd: V.rd }), wahl: (v, e) => { const z = Z(e.dataset.w), i = +v; if (z.b === i) z.b = z.s = null; else if (z.s === i) z.s = null; else if (z.b == null || !V.minus) z.b = i; else z.s = i; render(V); scrollTo(0, 0); },
+  vor: () => V.ch === V.me?.id ? act('vor', { li: V.li }) : host('vor', { li: V.li, rd: V.rd }), wahl: (v, e) => { const z = Z(e.dataset.w), i = +v; if (z.b === i) z.b = z.s = null; else if (z.s === i) z.s = null; else if (z.b == null || !V.minus) z.b = i; else z.s = i; render(V); hoch(); },
   kuer: (v, e) => { const w = e.dataset.w, z = Z(w); tu(w, 'kuer', { b: z.b, s: V.minus ? z.s : null }); },
   ek: v => { ui.ek = v; render(V); }, eg: v => { ui.eg = v; render(V); }, ef: v => { ui.ef = v; render(V); },
   eigen: async () => { const s = ui.ek === 's'; if (await send({ a: 'act', do: s ? 'eigS' : 'eigB', t: val('eigt'), f: ui.ef, g: ui.eg })) { const e = $('#eigt'); if (e) e.value = ''; dlg.close(); toast('Eingereicht. Die Rechtsabteilung zittert.'); } },
